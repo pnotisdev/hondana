@@ -201,6 +201,10 @@ books, and are not looked up online. Each is an original story of about 1,500 to
 Japanese author, genre or work (the `～風` in the author field), with furigana,
 a glossary, grammar notes, comprehension questions and words to mine.
 
+Two reading practice sets in the style of the JLPT are there too (JLPT Practice
+N4 and N3). Each has original texts, not past exam questions, with a time limit,
+multiple-choice questions, explained answers and a word list.
+
 Click a book for its difficulty on Jiten, Natively and jpdb, how many of its
 words you know, and its most frequent words you don't know yet. The
 [book reader guide](docs/book-reader.md) covers series, reading settings,
@@ -270,7 +274,7 @@ skipped if `fugashi` is not installed.
 | `Start-Reader.cmd` | Double-click launcher for the server |
 | `process_manga.ps1` | Mokuro OCR for manga volumes |
 | `config.example.json` | Every setting with its default, for editing `config.json` by hand |
-| `graded-readers/` | 38 graded readers for N5 to N3, the default book library |
+| `graded-readers/` | 38 graded readers for N5 to N3 and 2 JLPT-style practice sets, the default book library |
 | `reader/` | Python server: `server.py` (HTTP and command line), `config.py` (settings), `epub_library.py` (EPUBs), `known_words.py` (Anki and jpdb words, coverage), `word_list.py` (words to learn), `lookups.py` (cached title lookups) with `jiten.py`, `natively.py` and `jpdb.py`, `titles.py` (title matching), `web.py` (requests), `furigana.py` (readings) |
 | `web/manga/` | Manga library page |
 | `web/books/` | Book library and reader; `lookups.js` and `lookups.css` are shared with the manga page |
