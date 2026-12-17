@@ -232,16 +232,18 @@ test('words are coloured by Anki status across text nodes, skipping furigana', a
   frame.handlers.window.message({
     source: frame.parent, data: {
       type: 'book-reader-server-result', requestId: request.requestId,
-      results: [[['音', 3, '音'], ['で'], ['満ち', 2, '満ちる'], ['て'], ['いる', 3, '居る'], ['。']], [['猫', 3, '猫']]],
+      results: [[['音', 3, '音'], ['で'], ['満ち', 2, '満ちる'], ['て'], ['いる', 3, '居る'], ['。']], [['猫', 4, '猫', '猫を被る']]],
     },
   });
   await new Promise(resolve => setImmediate(resolve));
   const ranges = name => Array.from(highlights.get(name), range => [range.start, range.end]);
-  assert.deepEqual(ranges('anki-3'), [[[0, 0], [0, 1]], [[3, 2], [3, 4]], [[5, 0], [5, 1]]]);
+  assert.deepEqual(ranges('anki-3'), [[[0, 0], [0, 1]], [[3, 2], [3, 4]]]);
+  assert.deepEqual(ranges('anki-4'), [[[5, 0], [5, 1]]]);
   assert.deepEqual(ranges('anki-2'), [[[1, 0], [3, 1]]]); // 満ち starts in one text node and ends in the next
   assert.equal(frame.sent.at(-1).type, 'words-stats');
-  assert.deepEqual(Array.from(frame.sent.at(-1).counts), [0, 0, 1, 3]);
-  assert.deepEqual(Array.from(frame.sent.at(-1).unique), [0, 0, 1, 3]);
+  assert.deepEqual(Array.from(frame.sent.at(-1).counts), [0, 0, 1, 2, 1]);
+  assert.deepEqual(Array.from(frame.sent.at(-1).unique), [0, 0, 1, 2, 1]);
+  assert.deepEqual(Array.from(frame.sent.at(-1).related), ['猫 → 猫を被る']);
   // After the word lists are read again (a card was just added), the same text is asked for again.
   walk.push(...nodes);
   frame.handlers.window.message({ source: frame.parent, data: { type: 'book-reader-recolour' } });

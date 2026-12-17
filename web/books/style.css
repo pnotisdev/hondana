@@ -40,6 +40,7 @@ h1 { font-size: 22px; font-weight: 600; margin: 0 0 24px; letter-spacing: -0.01e
 .to-learn { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
 .to-learn li { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: var(--radius); background: var(--bg-raised); border: 1px solid var(--border); font-size: 15px; }
 .to-learn li[data-status="new"] { border-color: rgba(70, 140, 255, .55); }
+.to-learn li[data-status="related"] { border-color: rgba(168, 117, 244, .75); }
 .to-learn small { color: var(--text-dim); font-size: 11px; }
 .setting-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -6px 0 18px; }
 .setting-row .drawer-hint { margin: 0; }
@@ -113,6 +114,7 @@ button:disabled { opacity: .4; cursor: default; }
 .word-legend span::before { content: ""; display: inline-block; width: 9px; height: 9px; margin-right: 4px; border-radius: 2px; background: rgb(235, 60, 60); }
 .word-legend [data-status="1"]::before { background: rgb(70, 140, 255); }
 .word-legend [data-status="2"]::before { background: rgb(255, 200, 0); }
+.word-legend [data-status="4"]::before { background: rgb(168, 117, 244); }
 .word-legend [data-status="3"]::before { background: rgb(60, 185, 75); }
 /* Vertical Japanese reads right to left, so the next page is on the left. */
 #reader[data-rtl="true"] .page-controls { flex-direction: row-reverse; }

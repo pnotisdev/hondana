@@ -19,7 +19,7 @@
   const BLOCKS = 'p, h1, h2, h3, h4, h5, h6, li, dt, dd, td, th, blockquote, figcaption, div, section, article, body';
   const JAPANESE = /[぀-ヿ㐀-鿿]/;
   const HIRAGANA_WORD = /^[぀-ゟー]+$/;
-  const WORD_COLORS = ['235, 60, 60', '70, 140, 255', '255, 200, 0', '60, 185, 75']; // not in Anki, new, learning, known
+  const WORD_COLORS = ['235, 60, 60', '70, 140, 255', '255, 200, 0', '60, 185, 75', '168, 117, 244']; // absent, new, learning, known, related
   const wordPieces = new Map(); // block text -> pieces from the server, kept while this section is open
   let wordsOn = false;
   let wordsRun = 0;
@@ -235,7 +235,7 @@
   function validPieces(pieces, text) {
     return Array.isArray(pieces) && pieces.every(piece => Array.isArray(piece) && typeof piece[0] === 'string' &&
       (piece.length === 1 || (Number.isInteger(piece[1]) && piece[1] >= 0 && piece[1] < WORD_COLORS.length &&
-        typeof piece[2] === 'string'))) && pieces.map(piece => piece[0]).join('') === text;
+        typeof piece[2] === 'string' && (piece[1] !== 4 || typeof piece[3] === 'string')))) && pieces.map(piece => piece[0]).join('') === text;
   }
 
   function paintWords(blocks) {
@@ -246,7 +246,7 @@
       let first = 0;     // index of the text node holding the current offset
       let previous = -1; // status of the word just before, when it has a background colour
       let alt = false;
-      for (const [piece, status, word] of pieces) {
+      for (const [piece, status, word, card] of pieces) {
         const end = offset + piece.length;
         if (status === undefined) {
           previous = -1;
@@ -265,11 +265,13 @@
           wordLayers.get(kana ? 'anki-kana' : `anki-${status}${alt ? '-alt' : ''}`).add(range);
           wordStats.counts[status]++;
           wordStats.words[status].add(word);
+          if (status === 4 && wordStats.related.size < 12) wordStats.related.set(word, card);
         }
         offset = end;
       }
     }
-    send('words-stats', { counts: wordStats.counts, unique: wordStats.words.map(words => words.size) });
+    send('words-stats', { counts: wordStats.counts, unique: wordStats.words.map(words => words.size),
+      related: Array.from(wordStats.related, ([word, card]) => `${word} → ${card}`) });
   }
 
   async function colourWords() {
@@ -289,7 +291,7 @@
       wordLayers.set(name, new Highlight());
       CSS.highlights.set(name, wordLayers.get(name));
     }
-    wordStats = { counts: WORD_COLORS.map(() => 0), words: WORD_COLORS.map(() => new Set()) };
+    wordStats = { counts: WORD_COLORS.map(() => 0), words: WORD_COLORS.map(() => new Set()), related: new Map() };
     const blocks = textBlocks();
     paintWords(blocks); // what the server already answered, such as after furigana was generated
     let todo = blocks.filter(block => !wordPieces.has(block.text));
@@ -298,7 +300,10 @@
       const rect = block.nodes[0][0].parentElement.getBoundingClientRect();
       return rect.bottom > 0 && rect.right > 0 && rect.top < innerHeight && rect.left < innerWidth;
     });
-    if (visible > 0) todo = [...todo.slice(visible), ...todo.slice(0, visible)];
+    // Keep a short section in reading order so names carry forward from introductions.
+    if (visible > 0 && (todo.length > 200 || todo.reduce((n, block) => n + block.text.length, 0) > 8000)) {
+      todo = [...todo.slice(visible), ...todo.slice(0, visible)];
+    }
     try {
       for (let i = 0; i < todo.length;) {
         const batch = [];
@@ -307,7 +312,7 @@
         do {
           length += todo[i].text.length;
           batch.push(todo[i++]);
-        } while (i < todo.length && batch.length < 100 && length + todo[i].text.length <= 8000);
+        } while (i < todo.length && batch.length < 200 && length + todo[i].text.length <= 8000);
         const results = await askServer('words-request', batch.map(block => block.text));
         if (!Array.isArray(results) || results.length !== batch.length ||
             !batch.every((block, index) => validPieces(results[index], block.text))) {

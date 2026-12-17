@@ -16,7 +16,7 @@ const settingsOptions = {
 };
 // What the book frame may ask the server: message type -> [endpoint, name used in error messages].
 const frameRequests = { 'furigana-request': ['/api/furigana', 'Furigana'], 'words-request': ['/api/word-status', 'Word colouring'] };
-const wordLabels = ['Not in Anki', 'New', 'Learning', 'Known']; // by the status number the server sends
+const wordLabels = ['Not in Anki', 'New', 'Learning', 'Known', 'Related']; // by the status number the server sends
 let ankiOffline = false;
 let books = [];
 let contentOrigin = '';
@@ -236,11 +236,16 @@ function updateWordLegend(stats) {
   const legend = $('word-legend');
   const total = stats ? stats.counts.reduce((sum, count) => sum + count, 0) : 0;
   legend.hidden = !total;
-  legend.replaceChildren(...(total ? [3, 2, 1, 0] : []).map(status => {
+  const statuses = total ? (stats.counts[4] ? [3, 2, 1, 4, 0] : [3, 2, 1, 0]) : [];
+  legend.replaceChildren(...statuses.map(status => {
     const item = document.createElement('span');
     item.dataset.status = String(status);
     item.textContent = `${wordLabels[status]} ${Math.round(100 * stats.counts[status] / total)}%`;
     item.title = `${stats.unique[status].toLocaleString()} different words in this section`;
+    if (status === 4 && Array.isArray(stats.related)) {
+      const examples = stats.related.filter(value => typeof value === 'string').slice(0, 12);
+      item.title += '\nRelated by a shared word or compound. No standalone card matched.\n' + examples.join('\n');
+    }
     return item;
   }));
   if (total && ankiOffline) legend.append('Anki offline: using the last saved list');
@@ -536,12 +541,14 @@ function fillKnownSection(item) {
     const hint = document.createElement('p');
     hint.className = 'p-line';
     hint.textContent = 'Look them up with Yomitan to add cards before you start. Blue words already wait in Anki as new cards.';
+    if (data.toLearn.some(word => word.related)) hint.textContent += ' Purple marks related cards. Hover to see the shared words.';
     const list = document.createElement('ol');
     list.className = 'to-learn';
     list.lang = 'ja';
     for (const word of data.toLearn) {
       const entry = document.createElement('li');
-      entry.dataset.status = word.status === 'new' ? 'new' : 'none';
+      entry.dataset.status = word.status === 'new' ? 'new' : word.related ? 'related' : 'none';
+      if (word.related) entry.title = `Related card · ${word.related}`;
       const text = document.createElement('span');
       text.className = 'to-learn-word';
       text.textContent = word.word;

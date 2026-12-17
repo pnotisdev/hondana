@@ -50,17 +50,19 @@ def rank_words(root, words, waiting):
                 if text in seen:
                     continue
                 seen.add(text)
-                for lemma, base, reading, always_known, feature in known_words.counted_words(text):
+                for lemma, base, reading, always_known, feature in known_words.counted_words(text, words):
                     # Single kana and words ending in っ (ふっ, すっ) are mostly OCR noise or cut-off sounds.
                     noise = (len(base) == 1 and known_words.KANA_ONLY.fullmatch(base)) or base.endswith("っ")
-                    if (feature.pos2 == "固有名詞" or feature.pos1 in LEFT_OUT_POS or noise or
+                    expression = base in words["cards"] and base != feature.orthBase
+                    if (feature.pos2 == "固有名詞" or (feature.pos1 in LEFT_OUT_POS and not expression) or noise or
                             state(lemma, base, reading, always_known) in ("known", "learning")):
                         continue  # also skips words known or being learned; cards still waiting stay on the list
                     entry = found.setdefault((lemma, reading), {"count": 0, "spellings": collections.Counter(),
                                                                 "series": set(), "example": None})
                     entry["count"] += 1
                     # The reading of the spelling (コミックス), not of the dictionary entry (コミック).
-                    entry["spellings"][(base, furigana._hiragana(feature.kanaBase or reading))] += 1
+                    spelling = reading if expression else furigana._hiragana(feature.kanaBase or reading)
+                    entry["spellings"][(base, spelling)] += 1
                     entry["series"].add(series)
                     # The shortest real sentence: OCR glitches tend to be very long.
                     if entry["example"] is None or 6 <= len(text) < len(entry["example"][0]):

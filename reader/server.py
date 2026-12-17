@@ -284,7 +284,7 @@ class Handler(LocalOnly, http.server.SimpleHTTPRequestHandler):
                 if words is None:
                     self._send_json({"results": None, "ankiOffline": True})
                     return
-                annotate = known_words.annotator(words)
+                annotate = known_words.annotator(words, texts)
                 extra = {"ankiOffline": words["offline"]}
             result = [annotate(text) for text in texts]
         except furigana.FuriganaUnavailable as error:
@@ -432,7 +432,7 @@ class Handler(LocalOnly, http.server.SimpleHTTPRequestHandler):
         volumes, series_types = [], []
         for file in files:
             try:
-                types = known_words.volume_types(os.path.join(series_dir, file))
+                types = known_words.volume_types(os.path.join(series_dir, file), words)
             except furigana.FuriganaUnavailable as error:
                 self.send_error(503, str(error))
                 return
@@ -459,7 +459,7 @@ class Handler(LocalOnly, http.server.SimpleHTTPRequestHandler):
             self._send_json({"ankiOffline": True})
             return
         try:
-            types, names = known_words.book_types(path, lambda: epub_library.book_paragraphs(ids[0]))
+            types, names = known_words.book_types(path, lambda: epub_library.book_paragraphs(ids[0]), words)
         except furigana.FuriganaUnavailable as error:
             self.send_error(503, str(error))
             return

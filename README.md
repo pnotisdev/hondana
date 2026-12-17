@@ -135,9 +135,15 @@ A word's status comes from its cards in the note types listed in
 - **New**: a card you haven't studied yet.
 - **Not in Anki**: no card at all.
 
-Words are matched by dictionary form, so 行った matches a card for 行く, and a
-card in kana (わかる) matches the kanji spelling (分かる). Particles and
-auxiliaries always count as known; punctuation and numbers are not counted.
+The reader and library match dictionary forms and expressions. 行きました
+counts once for 行く. A card for お客さん can also match おきゃくさん. When
+the text uses kana, the reader can use a unique deck reading for the same
+part of speech. Homophones can still be ambiguous.
+
+Conjugation endings count with the verb or adjective. A separate grammar
+card such as 〜ている can match the ending in 読んでいました. Library coverage
+counts remaining standalone particles and auxiliaries as known and skips
+punctuation and numbers. The section colour totals omit uncoloured words.
 
 The default `wordFields` cover common community decks: Kaishi 1.5k, the JLPT
 Tango decks, Lapis cards (such as those Yomitan mines), and Jlab. To use your

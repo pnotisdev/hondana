@@ -70,9 +70,26 @@ To see which words you already know, choose **Colour words by their Anki
 status** under **Settings → Anki colours**. Words turn green (known: a card at
 an interval of `anki.knownInterval` days or more, 21 by default), yellow (learning: studied, shorter interval),
 blue (new: a card you haven't studied yet) or red (not in Anki). A hiragana word
-that isn't in Anki gets a dotted underline instead of red. Particles,
-auxiliaries, numbers and names without a card are left uncoloured and are not
-counted. The line under the page shows the share of each colour in the current
+that isn't in Anki gets a dotted underline instead of red. Purple **Related**
+highlights a word found in a longer card (図書 in 図書館) or a compound
+with cards for its parts (流れ and 星 in 流れ星). It also links nouns such
+as 知らせ to a related verb card like 知らせる. Hover over
+Related in the legend to see examples. A related card gives no credit toward
+known or learning coverage. A direct card always takes precedence. Conjugated forms such as 食べませんでした take the colour of the whole
+verb. Cards ending in adjectival な also match forms like 豊かに for 豊かな.
+The noun 推し and the verbs 推す and 押す have separate study statuses.
+If your deck has a grammar card such as 〜ている, the ending in
+読んでいました or 読んでる gets its own colour. Contracted forms
+such as ちゃった can also match 〜てしまう. Standalone particles and auxiliaries
+without a grammar match, numbers and names without a card are left
+uncoloured and excluded from section totals. Name clues include titles like
+さん, full names and introductions such as 文作という男 in nearby paragraphs.
+
+A card for １週間 matches 一週間. A different quantity such as 二週間 can
+show up as related. A placeholder card like ー歳 covers ages such as 八さい.
+Counters such as 枚 and 冊 can also appear in the book’s study list.
+
+The line under the page shows the share of each colour in the current
 section; point at one for the number of different words. The colours need Anki
 running with AnkiConnect at the address in `anki.url` (it is only read), and the same
 optional packages as generated furigana. Words are matched by dictionary form,
